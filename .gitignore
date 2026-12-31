@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+data/
+.env
+.env.*
+*.sqlite*
+
+.vercel/
+node_modules/
+*.db
+*.db-*

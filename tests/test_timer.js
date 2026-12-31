@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let s=fs.readFileSync('static/app.js','utf8');s=s.slice(0,s.lastIndexOf('boot();'));
+const node={addEventListener(){}};const units=['00','00','00','00'].map((textContent,i)=>({textContent,dataset:{unit:String(i)}}));
+const clock={dataset:{cardUnlock:'2030-01-02T01:02:03Z'},querySelectorAll(){return units}};
+const ctx={document:{querySelector:()=>node,querySelectorAll:selector=>selector==='[data-card-unlock]'?[clock]:[]},setInterval(){},setTimeout(){},clearTimeout(){},console};
+vm.createContext(ctx);vm.runInContext(s+"\nDate.now=()=>Date.parse('2030-01-01T00:00:00Z');",ctx);
+assert.equal(vm.runInContext("timerParts('2030-01-02T01:02:03Z').join(':')",ctx),'01:01:02:03');
+assert.equal(vm.runInContext("timerParts('2030-01-01T00:00:00Z').join(':')",ctx),'00:00:00:00');
+vm.runInContext('tickCardTimers()',ctx);assert.equal(units.map(x=>x.textContent).join(':'),'01:01:02:03');
+const locked=vm.runInContext("cardTimer({locked:true,unlock_at:'2030-01-01T00:00:15Z'})",ctx);assert(locked.includes('SEC'));assert(locked.includes('15'));
+assert(vm.runInContext('cardTimer({locked:false})',ctx).includes('Available now'));
+console.log('PASS: per-capsule day/hour/minute/second timer, zero boundary, live digits and ready label');
